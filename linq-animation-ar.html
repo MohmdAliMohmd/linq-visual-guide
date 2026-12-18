@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تتبّع نوع العنصر: شرح متحرك لـ LINQ GroupBy</title>
+<meta name="claude:search" content="شرح متحرك بالعربية يوضح كيف يغيّر كل مشغّل في استعلام EF Core (Where وGroupBy وSelect وToList) نوع العنصر، من Student إلى IGrouping إلى كائن مجهول، مع مقابله في SQL. أزرار تشغيل وإيقاف وتنقّل بين الخطوات. يشبه درسًا بصريًا عن LINQ GroupBy.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:inherit}
+:root{--bg:#f1f4f3;--fg:#10202a;--mu:#53626b;--sf:#fff;--bd:#cdd8d5;--ac:#0f766e;--tb:rgba(0,0,0,.12);
+--a:#0f766e;--g:#6d28d9;--i:#b45309;--code:#0c222b;--cf:#e6f1ee;
+--c0:#475569;--c1:#0f766e;--c2:#6d28d9;--c3:#b45309;--c4:#be123c;--c5:#1d4ed8;
+--k0:#94a3b8;--k1:#2dd4bf;--k2:#a78bfa;--k3:#fbbf24;--k4:#fb7185;--k5:#60a5fa;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1f;--fg:#e4eeec;--mu:#9bb0ab;--sf:#142730;--bd:#264049;--ac:#2dd4bf;--tb:rgba(255,255,255,.55);--c0:#94a3b8;--c1:#2dd4bf;--c2:#a78bfa;--c3:#fbbf24;--c4:#fb7185;--c5:#60a5fa;--code:#08141a}}
+:root[data-theme="dark"]{--bg:#0e1a1f;--fg:#e4eeec;--mu:#9bb0ab;--sf:#142730;--bd:#264049;--ac:#2dd4bf;--tb:rgba(255,255,255,.55);--c0:#94a3b8;--c1:#2dd4bf;--c2:#a78bfa;--c3:#fbbf24;--c4:#fb7185;--c5:#60a5fa;--code:#08141a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 1.02rem/1.8 "IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif}
+.w{max-width:940px;margin:0 auto;padding:0 16px 40px}
+h1{margin:22px 0 4px;font-size:clamp(1.5rem,4.6vw,2.3rem);line-height:1.25}
+.sub{margin:0 0 16px;color:var(--mu);max-width:62ch}
+code,pre{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.86rem;direction:ltr;unicode-bidi:isolate}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.top{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.code{background:var(--code);border-radius:10px;padding:8px 0;overflow-x:auto;direction:ltr}
+.ln{display:block;width:100%;text-align:left;background:none;border:0;border-left:4px solid var(--k);padding:3px 12px;color:#9fb6b1;white-space:pre;transition:background .2s}
+.ln.on{background:#ffffff16;color:#fff}
+.ln:hover{background:#ffffff0c}
+.info{border:1px solid var(--bd);background:var(--sf);border-radius:10px;padding:10px 14px;min-width:0}
+.info small{display:block;color:var(--mu);font-size:.8rem}
+.info div{padding:3px 0}
+#et{display:inline-block;font-size:1.02rem;font-weight:700;color:var(--ac);overflow-wrap:anywhere}
+.chg{animation:chg .7s ease}
+@keyframes chg{0%{transform:scale(.9);opacity:.2}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+#cl{font-weight:700}
+.stage{position:relative;height:clamp(300px,50vw,340px);margin-top:14px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.t{position:absolute;left:0;top:0;width:var(--sz);height:var(--sz);border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:calc(var(--sz)*.38);border:2px solid var(--tb);transition:transform .9s cubic-bezier(.5,0,.2,1),opacity .6s}
+.t.m{border-style:dashed}
+.b{position:absolute;border:2px dashed var(--bd);border-radius:10px;opacity:0;transition:opacity .6s;padding:6px 8px;font-size:.74rem;line-height:1.35}
+.b code{font-size:.74rem;display:block}
+.b .n{opacity:0;transition:opacity .5s;font-weight:700}
+.b .n.ok{color:var(--ok,#0f766e)}.b .n.no{color:#be123c}
+.card{position:absolute;opacity:0;transform:scale(.8);transition:opacity .6s .5s,transform .6s .5s;background:var(--code);color:var(--cf);border-radius:10px;display:grid;place-items:center;text-align:center;padding:6px}
+.card.on{opacity:1;transform:scale(1)}
+.card code{font-size:.8rem}
+#ex{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--c5);color:#fff;border-radius:20px;padding:3px 14px;font-size:.85rem;opacity:0;transition:opacity .6s .6s;white-space:nowrap}
+.leg{position:absolute;right:10px;top:8px;display:flex;gap:12px;font-size:.78rem;color:var(--mu)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:4px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:5px 16px}
+.btn:hover:not(:disabled){border-color:var(--ac)}
+.btn:disabled{opacity:.45;cursor:default}
+#cap{margin:0;max-width:75ch;min-height:3.4em}
+@media(max-width:640px){.top{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="w">
+<h1>تتبّع نوع العنصر</h1>
+<p class="sub">كل مشغّل في LINQ يغيّر ما يمثّله العنصر الواحد في السلسلة. تابع 18 طالبًا وهم يمرّون عبر الاستعلام، وراقب ما يصير عليه العنصر الواحد.</p>
+
+<div class="top">
+<div class="code" id="code" role="group" aria-label="الاستعلام"></div>
+<div class="info" aria-live="polite">
+<div><small>العنصر الواحد في السلسلة هو</small><code id="et"></code></div>
+<div><small>نوع السلسلة</small><code id="sq"></code></div>
+<div><small>بارامتر الـ lambda</small><code id="pr"></code></div>
+<div><small>المقابل في SQL</small><span id="cl"></span> <code id="sl"></code></div>
+</div>
+</div>
+
+<div class="stage" id="st">
+<div class="leg"><span><i style="background:var(--a)"></i>Active</span><span><i style="background:var(--g)"></i>Graduated</span><span><i style="background:var(--i)"></i>Inactive</span></div>
+<div id="ex">أُرسل الاستعلام إلى قاعدة البيانات الآن</div>
+</div>
+
+<div class="bar">
+<button class="btn" id="pl">إيقاف مؤقت</button>
+<button class="btn" id="pv">السابق</button>
+<button class="btn" id="nx">التالي</button>
+</div>
+<p id="cap"></p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const L=['var result = context.Students','    .Where(s => s.Age >= 18)','    .GroupBy(s => s.Status)','    .Where(g => g.Count() > 5)','    .Select(g => new { g.Key, Total = g.Count() })','    .ToList();'];
+const G='IGrouping<string, Student>',Q='IQueryable<';
+const M=[
+{e:'Student',q:Q+'Student>',p:'لا يوجد بعد',c:'FROM',s:'FROM Students AS s',n:'كل عنصر هنا طالب واحد (Student). لون النقطة هو الحالة Status، والرقم هو العمر Age.'},
+{e:'Student',q:Q+'Student>',p:'s : Student',c:'WHERE',s:'WHERE s.Age >= 18',n:'فلترة على مستوى الصف الواحد. يختفي القاصرون الثلاثة، لكن العنصر ما زال Student.'},
+{e:G,q:Q+G+'>',p:'s : Student',c:'GROUP BY',s:'GROUP BY s.Status',n:'ينتقل الطلاب إلى مجموعات. كل صندوق الآن عنصر واحد: g له Key وأعضاء. لم تعد السلسلة تحتوي طلابًا.'},
+{e:G,q:Q+G+'>',p:'g : '+G,c:'HAVING',s:'HAVING COUNT(*) > 5',n:'فلترة على مستوى المجموعة. يعمل g.Count() لأن g مجموعة. عدد أعضاء Inactive اثنان فقط، فتُحذف المجموعة كلها.'},
+{e:'{ Key, Total }',q:Q+'{ Key, Total }>',p:'g : '+G,c:'SELECT',s:'SELECT s.Status, COUNT(*) AS Total',n:'تنهار كل مجموعة إلى كائن صغير واحد. اختفى الطلاب ولم يبقَ إلا Key وTotal.'},
+{e:'{ Key, Total }',q:'List<{ Key, Total }>',p:'لا يوجد',c:'تنفيذ',s:'',n:'ToList() ينفّذ الاستعلام. حتى هذا السطر كان LINQ يبني شجرة تعبير فقط.'}];
+
+const D={Active:[19,22,25,20,18,17,21,30],Graduated:[24,27,23,16,29,26,31],Inactive:[20,15,22]},N=Object.keys(D),CV={Active:'--a',Graduated:'--g',Inactive:'--i'};
+const T=[];for(let i=0;i<8;i++)N.forEach(n=>{if(i<D[n].length)T.push({s:n,age:D[n][i],minor:D[n][i]<18})});
+const cnt={};T.forEach(t=>{if(!t.minor){t.bj=cnt[t.s]=(cnt[t.s]||0)+1;t.bj--}});
+const st=$('#st');
+T.forEach((t,i)=>{const e=document.createElement('div');e.className='t'+(t.minor?' m':'');e.style.background='var('+CV[t.s]+')';e.textContent=t.age;e.style.transitionDelay=(i%9)*28+'ms';st.appendChild(e);t.e=e});
+const B=N.map(n=>{const e=document.createElement('div');e.className='b';e.innerHTML='<code>g.Key = "'+n+'"</code><span class="n"></span>';st.appendChild(e);return e});
+const CD=['Active','Graduated'].map(n=>{const e=document.createElement('div');e.className='card';e.innerHTML='<code>{ Key: "'+n+'",<br>Total: '+D[n].filter(a=>a>=18).length+' }</code>';st.appendChild(e);return e});
+$('#code').innerHTML=L.map((l,i)=>'<button class="ln" data-i="'+i+'" style="--k:var(--k'+i+')"><code>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</code></button>').join('');
+
+let ph=0,play=!matchMedia('(prefers-reduced-motion: reduce)').matches,tm,last='';
+function render(){
+const W=st.clientWidth,H=st.clientHeight,cell=Math.min(46,(W-24)/9),sz=cell-8,p=ph;
+st.style.setProperty('--sz',sz+'px');
+const pos=(i,c,ox,oy)=>[ox+(i%c)*cell+4,oy+Math.floor(i/c)*cell+4];
+const ox0=(W-9*cell)/2,oy0=(H-2*cell)/2+8,ox1=(W-8*cell)/2;
+const gap=12,BW=(W-24-2*gap)/3,bx=i=>12+i*(BW+gap),bc=Math.max(1,Math.floor((BW-10)/cell)),bh=H-32;
+const cw=Math.min(210,(W-48)/2),ct=H/2-44,cx=i=>(W-2*cw-16)/2+i*(cw+16);
+let k=0;
+T.forEach((t,idx)=>{let x,y,o=1,sc=1;
+if(p===0)[x,y]=pos(idx,9,ox0,oy0);
+else if(p===1){if(t.minor){[x,y]=pos(idx,9,ox0,oy0);y+=36;o=0;sc=.3}else{[x,y]=pos(k++,8,ox1,oy0)}}
+else if(t.minor){x=W/2;y=H;o=0;sc=0}
+else{const b=N.indexOf(t.s);[x,y]=pos(t.bj,bc,bx(b)+(BW-bc*cell)/2,16+66);
+ if(p===3&&t.s==='Inactive'){o=.2;sc=.8}
+ if(p>=4){if(t.s==='Inactive'){o=0;sc=.5}else{const c=N.indexOf(t.s);x=cx(c)+cw/2-sz/2;y=ct+44-sz/2;o=0;sc=0}}}
+t.e.style.transform='translate('+x+'px,'+y+'px) scale('+sc+')';t.e.style.opacity=o});
+B.forEach((e,b)=>{const n=N[b],c=D[n].filter(a=>a>=18).length,ok=c>5,nn=e.querySelector('.n');
+Object.assign(e.style,{left:bx(b)+'px',top:'16px',width:BW+'px',height:bh+'px'});
+e.style.opacity=p<2||p>3?0:(p===3&&!ok?.4:1);
+nn.textContent='العدد = '+c+(ok?' \u2713':' \u2717');nn.className='n '+(ok?'ok':'no');nn.style.opacity=p===3?1:0});
+CD.forEach((e,i)=>{Object.assign(e.style,{left:cx(i)+'px',top:ct+'px',width:cw+'px',height:'88px'});e.classList.toggle('on',p>=4)});
+$('#ex').style.opacity=p===5?1:0;
+const m=M[p];
+$('#sq').textContent=m.q;$('#pr').textContent=m.p;$('#cl').textContent=m.c;$('#cl').style.color='var(--c'+p+')';$('#sl').textContent=m.s;$('#cap').textContent=m.n;
+$('#et').textContent=m.e;
+if(m.e!==last){const e=$('#et');e.classList.remove('chg');void e.offsetWidth;e.classList.add('chg');last=m.e}
+document.querySelectorAll('.ln').forEach((b,j)=>b.classList.toggle('on',j===p));
+$('#pv').disabled=p===0;$('#nx').disabled=p===5;$('#pl').textContent=play?'إيقاف مؤقت':'تشغيل'}
+function sched(){clearTimeout(tm);if(!play)return;tm=setTimeout(()=>{go(ph===5?0:ph+1)},ph===5?3800:3400)}
+function go(p){ph=Math.max(0,Math.min(5,p));render();sched()}
+function manual(p){play=false;go(p)}
+$('#code').onclick=e=>{const b=e.target.closest('.ln');if(b)manual(+b.dataset.i)};
+$('#pv').onclick=()=>manual(ph-1);$('#nx').onclick=()=>manual(ph+1);
+$('#pl').onclick=()=>{play=!play;if(play&&ph===5)ph=0;go(ph)};
+addEventListener('resize',render);
+go(0);
+</script>
+</body>
+</html>
