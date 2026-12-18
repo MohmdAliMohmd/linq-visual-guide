@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ترتيب المشغّلات في LINQ to Entities</title>
+<meta name="claude:search" content="درس تفاعلي بالعربية يشرح ترتيب المشغّلات Where وGroupBy وSelect في LINQ to Entities: نوع العنصر في كل خطوة، سبب الترتيب، تجارب مباشرة، المقابل في SQL (WHERE وGROUP BY وHAVING)، واختبار قصير. يشبه دروس تعلّم Entity Framework.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:inherit}
+:root{--bg:#eef2f1;--fg:#11202b;--mu:#52616b;--sf:#fff;--bd:#cfd9d6;--ac:#0f766e;--ok:#0f766e;--bad:#be123c;
+--c0:#475569;--c1:#0f766e;--c2:#6d28d9;--c3:#b45309;--c4:#be123c;--c5:#1d4ed8;
+--code:#0c222b;--cf:#e6f1ee;--k0:#94a3b8;--k1:#2dd4bf;--k2:#a78bfa;--k3:#fbbf24;--k4:#fb7185;--k5:#60a5fa;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1f;--fg:#e4eeec;--mu:#9bb0ab;--sf:#142730;--bd:#264049;--ac:#2dd4bf;--ok:#2dd4bf;--bad:#fb7185;--c0:#94a3b8;--c1:#2dd4bf;--c2:#a78bfa;--c3:#fbbf24;--c4:#fb7185;--c5:#60a5fa;--code:#08141a}}
+:root[data-theme="dark"]{--bg:#0e1a1f;--fg:#e4eeec;--mu:#9bb0ab;--sf:#142730;--bd:#264049;--ac:#2dd4bf;--ok:#2dd4bf;--bad:#fb7185;--c0:#94a3b8;--c1:#2dd4bf;--c2:#a78bfa;--c3:#fbbf24;--c4:#fb7185;--c5:#60a5fa;--code:#08141a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 1.02rem/1.85 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
+.w{max-width:920px;margin:0 auto;padding:0 18px}
+header{background:var(--code);color:var(--cf);padding:28px 0 30px;margin-bottom:8px}
+h1{margin:0 0 6px;font-size:clamp(1.6rem,5vw,2.5rem);line-height:1.35;font-weight:700}
+header p{margin:0;max-width:60ch;color:#b7cfc9}
+h2{font-size:1.45rem;margin:46px 0 6px;font-weight:700}
+h2+p{margin:0 0 16px;color:var(--mu);max-width:68ch}
+code,pre,.ltr{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.88rem}
+pre{margin:0;text-align:left;overflow-x:auto}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#th{float:left;background:none;border:1px solid #3a5a63;color:var(--cf);border-radius:8px;padding:2px 12px}
+.code{background:var(--code);border-radius:10px;padding:10px 0;overflow-x:auto}
+.ln{display:block;width:100%;text-align:left;direction:ltr;background:none;border:0;border-left:4px solid var(--k);padding:4px 14px;color:#9fb6b1;white-space:pre;transition:background .15s}
+.ln code{color:inherit}
+.ln.on{background:#ffffff14;color:#fff}
+.ln:hover{background:#ffffff0c}
+.det{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin-top:14px;border-top:3px solid var(--k);padding-top:10px}
+.det div{padding:8px 0;border-bottom:1px solid var(--bd);min-width:0}
+.det .wide{grid-column:1/-1}
+.det small{display:block;color:var(--mu);font-size:.85rem}
+.det code{overflow-wrap:anywhere;word-break:break-all}
+.cl{font-weight:700;color:var(--k)}
+.nav{display:flex;gap:10px;margin-top:12px}
+.btn{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:6px 18px}
+.btn:hover{border-color:var(--ac)}
+details{border-top:1px solid var(--bd);padding:12px 0}
+details:last-of-type{border-bottom:1px solid var(--bd)}
+summary{cursor:pointer;font-weight:500}
+details p{margin:8px 0 0;max-width:68ch}
+.lab{display:flex;flex-wrap:wrap;gap:8px 28px;margin-bottom:12px}
+.lab label{cursor:pointer}
+.lab fieldset{border:0;margin:0;padding:0;display:flex;gap:18px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{background:var(--code);color:var(--cf);border-radius:10px;padding:12px 14px}
+.box b{display:block;font:500 .85rem "IBM Plex Sans Arabic",sans-serif;color:#9fb6b1;margin-bottom:4px;direction:rtl}
+table{border-collapse:collapse;width:100%;margin-top:12px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--bd);text-align:right}
+.note{margin:10px 0 0;padding:8px 12px;border-right:4px solid var(--ac);background:var(--sf)}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.map button{display:block;width:100%;text-align:left;direction:ltr;background:var(--sf);border:1px solid var(--bd);border-left:4px solid var(--k);padding:6px 12px;margin-bottom:6px;border-radius:6px;white-space:pre-wrap}
+.map button.on{background:var(--code);color:#fff;border-color:var(--k)}
+.ord{direction:ltr;text-align:center;margin:14px 0 0;font-weight:700;overflow-wrap:anywhere}
+.q{border-top:1px solid var(--bd);padding:14px 0}
+.q p{margin:0 0 8px;font-weight:500}
+.o{display:block;width:100%;text-align:right;background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:6px 12px;margin-bottom:6px}
+.o:hover:not(:disabled){border-color:var(--ac)}
+.o.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--sf))}
+.o.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--sf))}
+.fb{margin:6px 0 0;color:var(--mu)}
+footer{margin:40px 0 24px;color:var(--mu);font-size:.9rem}
+@media(max-width:640px){.det,.g2,.map{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<button id="th" aria-label="تبديل الوضع الفاتح والداكن">◐</button>
+<h1>ترتيب المشغّلات في LINQ to Entities</h1>
+<p>استعلام واحد وست خطوات. اضغط على أي سطر لترى نوع العنصر بعده والمقابل له في SQL.</p>
+</div></header>
+<main class="w">
+
+<h2>أ. نوع العنصر في كل مرحلة</h2>
+<p>بارامتر الـ lambda هو دائمًا نوع عنصر المجموعة التي قبله. لذلك يتغير <span class="ltr">s</span> إلى <span class="ltr">g</span> بعد <span class="ltr">GroupBy</span>.</p>
+<div class="code" id="code" role="group" aria-label="الاستعلام"></div>
+<div class="det" id="det" aria-live="polite"></div>
+<div class="nav"><button class="btn" id="pv">السابق</button><button class="btn" id="nx">التالي</button></div>
+
+<h2>ب. سبب الترتيب</h2>
+<p>اضغط على كل سؤال لقراءة الجواب.</p>
+<details><summary>لماذا لا يأتي Select الأخير قبل GroupBy؟</summary>
+<p>لأنه يستخدم <span class="ltr">g.Key</span> و<span class="ltr">g.Count()</span>، و<span class="ltr">g</span> لا يوجد إلا بعد التجميع. وقد يُترجم <span class="ltr">Select(s =&gt; s.Status)</span> قبل <span class="ltr">GroupBy</span> أحيانًا، لكنه يحوّل العنصر إلى <span class="ltr">string</span> ويضيّع بقية أعمدة <span class="ltr">Student</span>.</p></details>
+<details><summary>لماذا Where الأولى قبل GroupBy؟</summary>
+<p>تصبح <span class="ltr">WHERE</span> وتُنفَّذ قبل التجميع، فيعالج SQL Server صفوفًا أقل وقد يستفيد من فهرس على <span class="ltr">Status</span>. أما شرط على المفتاح بعد التجميع فقد يُترجم إلى <span class="ltr">HAVING</span> ويعمل على نتيجة تجميع أكبر.</p></details>
+<details><summary>لماذا لا Where(g => g.Count() &gt; 5) قبل GroupBy؟</summary>
+<p>قبل التجميع لا توجد مجموعات، والعنصر <span class="ltr">Student</span> ليس له <span class="ltr">Count()</span>. والشرط على عدد أعضاء المجموعة هو شرط مجموعة، فمكانه <span class="ltr">HAVING</span>، ولا تقبل <span class="ltr">WHERE</span> دوال التجميع.</p></details>
+
+<h2>ج. جرّب بنفسك</h2>
+<p>بيانات التجربة: Active ‏8، Inactive ‏4، Graduated ‏6، Suspended ‏2. غيّر الخيارات وشاهد الاستعلام والنتيجة.</p>
+<div class="lab">
+<label><input type="checkbox" id="wh" checked> إبقاء Where الأولى</label>
+<fieldset><legend class="sr" style="position:absolute;left:-9999px">مفتاح GroupBy</legend>
+<label><input type="radio" name="k" value="s" checked> <span class="ltr">GroupBy(s =&gt; s.Status)</span></label>
+<label><input type="radio" name="k" value="b"> <span class="ltr">GroupBy(s =&gt; s.Status == "Active")</span></label></fieldset>
+</div>
+<div class="g2"><div class="box"><b>LINQ</b><pre id="xl"></pre></div><div class="box"><b>SQL التقريبي</b><pre id="xs"></pre></div></div>
+<table><thead><tr><th>Status <span class="ltr" id="xt"></span></th><th>TotalStudents</th></tr></thead><tbody id="xr"></tbody></table>
+<p class="note" id="xn"></p>
+
+<h2>د. من LINQ إلى SQL</h2>
+<p>مرّر المؤشر أو اضغط على سطر ليظهر نظيره. ترتيب LINQ يتبع الترتيب المنطقي لتنفيذ SQL، لا ترتيب كتابته.</p>
+<div class="map"><div id="ml"></div><div id="ms"></div></div>
+<p class="ord"><span style="color:var(--c0)">FROM</span> ← <span style="color:var(--c1)">WHERE</span> ← <span style="color:var(--c2)">GROUP BY</span> ← <span style="color:var(--c3)">HAVING</span> ← <span style="color:var(--c4)">SELECT</span></p>
+
+<h2>اختبر نفسك</h2>
+<p id="qs">ثلاثة أسئلة قصيرة.</p>
+<div id="quiz"></div>
+<footer>لا يُنفَّذ شيء على قاعدة البيانات حتى <span class="ltr">ToList()</span>؛ قبلها تُبنى شجرة تعبير فقط.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),E=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const G='IQueryable<IGrouping<string, Student>>';
+const L=['var report = context.Students','    .Where(s => s.Status == "Active")','    .GroupBy(s => s.Status)','    .Where(g => g.Count() > 5)','    .Select(g => new { Status = g.Key, TotalStudents = g.Count() })','    .ToList();'];
+const S=[
+{a:'DbSet<Student>',b:'IQueryable<Student>',p:'لا يوجد',q:'FROM Students AS s',t:'FROM',n:'نقطة البداية: كل عنصر هو Student، أي صف واحد من الجدول.'},
+{a:'IQueryable<Student>',b:'IQueryable<Student>',p:'s : Student',q:"WHERE s.Status = N'Active'",t:'WHERE',n:'الفلترة تقلّل عدد الصفوف ولا تغيّر نوع العنصر. هذا شرط على الصف الواحد.'},
+{a:'IQueryable<Student>',b:G,p:'s : Student',q:'GROUP BY s.Status',t:'GROUP BY',n:'محدد المفتاح ما زال يرى طالبًا. بعد الخطوة يتغير نوع العنصر: كل عنصر الآن مجموعة لها Key وأعضاء.'},
+{a:G,b:G,p:'g : IGrouping<string, Student>',q:'HAVING COUNT(*) > 5',t:'HAVING',n:'الشرط على المجموعة كلها لأنه يستخدم دالة تجميع.'},
+{a:G,b:'IQueryable<{ Status, TotalStudents }>',p:'g : IGrouping<string, Student>',q:'SELECT s.Status, COUNT(*) AS TotalStudents',t:'SELECT',n:'الإسقاط يحدد الأعمدة النهائية، ويصبح النوع anonymous.'},
+{a:'IQueryable<anonymous>',b:'List<anonymous>',p:'لا يوجد',q:'يُرسَل الاستعلام إلى SQL Server الآن',t:'التنفيذ',n:'ما قبل ToList كان شجرة تعبير فقط. هنا يحدث التنفيذ ويُحمَّل الناتج في الذاكرة.'}];
+let cur=0;
+$('#code').innerHTML=L.map((l,i)=>`<button class="ln" data-i="${i}" style="--k:var(--k${i})"><code>${E(l)}</code></button>`).join('');
+function show(i){cur=Math.max(0,Math.min(5,i));const s=S[cur];
+document.querySelectorAll('.ln').forEach((b,j)=>b.classList.toggle('on',j===cur));
+$('#det').style.setProperty('--k','var(--c'+cur+')');
+$('#det').innerHTML=`<div><small>النوع قبل الخطوة</small><code>${E(s.a)}</code></div><div><small>النوع بعدها</small><code>${E(s.b)}</code></div><div><small>بارامتر الـ lambda</small><code>${E(s.p)}</code></div><div><small>المقابل في SQL</small><span class="cl">${s.t}</span> <code>${E(s.q)}</code></div><div class="wide"><small>ملاحظة</small>${s.n}</div>`;
+$('#pv').disabled=cur===0;$('#nx').disabled=cur===5}
+$('#code').onclick=e=>{const b=e.target.closest('.ln');if(b)show(+b.dataset.i)};
+$('#pv').onclick=()=>show(cur-1);$('#nx').onclick=()=>show(cur+1);show(0);
+
+const D={Active:8,Inactive:4,Graduated:6,Suspended:2};
+function exp(){const w=$('#wh').checked,k=document.querySelector('input[name=k]:checked').value;
+let rows=[];for(const[s,c]of Object.entries(D))for(let i=0;i<c;i++)rows.push(s);
+if(w)rows=rows.filter(s=>s==='Active');
+const m={};rows.forEach(s=>{const key=k==='s'?s:String(s==='Active');m[key]=(m[key]||0)+1});
+const res=Object.entries(m).filter(([,c])=>c>5);
+const key=k==='s'?'s.Status':'s.Status == "Active"',ke=k==='s'?'s.Status':"CASE WHEN s.Status = N'Active' THEN 1 ELSE 0 END";
+$('#xl').textContent='context.Students'+(w?'\n  .Where(s => s.Status == "Active")':'')+'\n  .GroupBy(s => '+key+')\n  .Where(g => g.Count() > 5)\n  .Select(g => new {\n     Status = g.Key,\n     TotalStudents = g.Count() })';
+$('#xs').textContent='SELECT '+ke+' AS Status,\n       COUNT(*) AS TotalStudents\nFROM Students AS s\n'+(w?"WHERE s.Status = N'Active'\n":'')+'GROUP BY '+ke+'\nHAVING COUNT(*) > 5';
+$('#xt').textContent=k==='s'?'(string)':'(bool)';
+$('#xr').innerHTML=res.length?res.map(([a,c])=>`<tr><td class="ltr">${a}</td><td class="ltr">${c}</td></tr>`).join(''):'<tr><td colspan="2">لا توجد مجموعات تتجاوز 5 طلاب.</td></tr>';
+$('#xn').textContent=k==='b'?(w?'بعد الفلترة لا توجد إلا مجموعة true، فالتجميع بلا فائدة، والاسم Status مضلِّل لأنه صار bool.':'تظهر مجموعتان: true وfalse، والمفتاح من نوع bool وليس string.'):(w?'Where تُبقي مجموعة Active فقط، فيعود صف واحد على الأكثر.':'بدون Where الأولى تُجمَّع كل الحالات، فتظهر كل مجموعة تتجاوز 5 طلاب.')}
+document.querySelectorAll('#wh,input[name=k]').forEach(e=>e.onchange=exp);exp();
+
+const ML=[[1,'.Where(s => s.Status == "Active")'],[2,'.GroupBy(s => s.Status)'],[3,'.Where(g => g.Count() > 5)'],[4,'.Select(g => new { ... })']];
+const MS=[[4,'SELECT s.Status, COUNT(*) AS TotalStudents'],[0,'FROM Students AS s'],[1,"WHERE s.Status = N'Active'"],[2,'GROUP BY s.Status'],[3,'HAVING COUNT(*) > 5']];
+const mb=([k,t])=>`<button data-k="${k}" style="--k:var(--c${k})"><code>${E(t)}</code></button>`;
+$('#ml').innerHTML=ML.map(mb).join('');$('#ms').innerHTML=MS.map(mb).join('');
+function hl(k){document.querySelectorAll('.map button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+document.querySelectorAll('.map button').forEach(b=>{const k=b.dataset.k;b.onmouseenter=b.onfocus=b.onclick=()=>hl(k)});
+
+const Q=[
+{q:'ما نوع g داخل Where(g => g.Count() > 5)؟',o:['Student','IGrouping<string, Student>','string'],a:1,e:'بعد GroupBy يصبح كل عنصر مجموعة لها Key وأعضاء.'},
+{q:'شرط يعتمد على g.Count() يُترجم في SQL إلى:',o:['WHERE','HAVING','ORDER BY'],a:1,e:'دوال التجميع لا تُستخدم في WHERE، وشرط المجموعات مكانه HAVING.'},
+{q:'ماذا يحدث لو حذفنا Where الأولى؟',o:['يعود صف واحد دائمًا','قد تعود مجموعات لحالات أخرى غير Active','تفشل الترجمة إلى SQL'],a:1,e:'تُجمَّع كل الحالات، وكل مجموعة تتجاوز 5 تظهر في النتيجة.'}];
+let sc=0,dn=0;
+$('#quiz').innerHTML=Q.map((x,i)=>`<div class="q"><p>${i+1}. ${E(x.q)}</p>${x.o.map((o,j)=>`<button class="o" data-i="${i}" data-j="${j}"><span class="ltr">${E(o)}</span></button>`).join('')}<p class="fb" id="f${i}"></p></div>`).join('');
+$('#quiz').onclick=e=>{const b=e.target.closest('.o');if(!b||b.disabled)return;const i=+b.dataset.i,j=+b.dataset.j,x=Q[i];
+document.querySelectorAll(`.o[data-i="${i}"]`).forEach(o=>{o.disabled=true;if(+o.dataset.j===x.a)o.classList.add('ok')});
+if(j===x.a)sc++;else b.classList.add('no');
+$('#f'+i).textContent=(j===x.a?'صحيح. ':'ليست هذه الإجابة. ')+x.e;
+if(++dn===Q.length)$('#qs').textContent='نتيجتك: '+sc+' من '+Q.length+'.'};
+$('#th').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark'};
+</script>
+</body>
+</html>
